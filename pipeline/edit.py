@@ -101,8 +101,9 @@ def _blur_chain(blur, src_label, n):
     for i, b in enumerate(blur or []):
         x, y, w, h = [int(v) for v in b["box"]]
         nxt = f"vb{i}"
+        r = max(2, min(40, min(w, h) // 4 - 1))  # boxblur exige radio <= min(w,h)/4 (chroma)
         parts.append(f"[{cur}]split=2[base{i}][t{i}];"
-                     f"[t{i}]crop={w}:{h}:{x}:{y},boxblur=40:8[bl{i}];"
+                     f"[t{i}]crop={w}:{h}:{x}:{y},boxblur={r}:8[bl{i}];"
                      f"[base{i}][bl{i}]overlay={x}:{y}:enable='between(t,{b['a']},{b['b']})'[{nxt}]")
         cur = nxt
     return parts, cur
